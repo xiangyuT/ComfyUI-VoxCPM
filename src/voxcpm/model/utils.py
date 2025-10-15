@@ -130,6 +130,15 @@ def _is_hip_available():
         return False
 
 
+def _is_xpu_available():
+    try:
+        _ = torch.xpu.device_count()
+        xpu_available = torch.xpu.is_available()
+    except:
+        xpu_available = False
+    return xpu_available
+
+
 def get_dtype(dtype: str):
     """Gets the torch dtype, automatically downgrading for incompatible hardware."""
     device = "cpu"
@@ -140,6 +149,8 @@ def get_dtype(dtype: str):
                 device = "hip"
     elif _is_directml_available():
         device = "directml"
+    elif _is_xpu_available():
+        device = "xpu"
     elif hasattr(torch.backends, 'mps') and torch.backends.mps.is_available():
         device = "mps"
 

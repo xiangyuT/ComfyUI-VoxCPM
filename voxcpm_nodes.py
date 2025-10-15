@@ -24,7 +24,10 @@ def get_available_devices():
     devices = []
     if torch.cuda.is_available():
         devices.append("cuda")
-    
+
+    if torch.xpu.is_available():
+        devices.append("xpu")
+
     # Check for DirectML on Windows
     try:
         import platform
@@ -37,14 +40,14 @@ def get_available_devices():
     if hasattr(torch.version, 'hip') and torch.version.hip is not None:
         try:
             if torch.cuda.is_available() and torch.cuda.get_device_name(0).lower().find('amd') != -1:
-                 devices.append("hip")
+                devices.append("hip")
         except:
             pass
 
     # Check for MPS on Apple Silicon
     if hasattr(torch.backends, 'mps') and torch.backends.mps.is_available():
         devices.append("mps")
-        
+
     devices.append("cpu")
     return devices
 
@@ -54,6 +57,8 @@ def set_seed(seed: int):
     torch.manual_seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
+    if torch.xpu.is_available():
+        torch.xpu.manual_seed_all(seed)
 
 class VoxCPMNode(io.ComfyNode):
     CATEGORY = "audio/tts"
@@ -112,7 +117,7 @@ class VoxCPMNode(io.ComfyNode):
         if is_cloning and not prompt_text:
             raise ValueError("Prompt text is required when providing prompt audio for voice cloning.")
 
-        if device == "cuda":
+        if device in ["cuda", "xpu"]:
             load_device = model_management.get_torch_device()
             offload_device = model_management.intermediate_device()
         else:

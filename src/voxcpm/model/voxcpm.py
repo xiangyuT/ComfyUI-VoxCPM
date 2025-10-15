@@ -73,7 +73,7 @@ class VoxCPMConfig(BaseModel):
     dit_config: VoxCPMDitConfig
 
     max_length: int = 4096
-    device: str = "cuda"
+    device: str = "xpu"
     dtype: str = "bfloat16"
 
 
